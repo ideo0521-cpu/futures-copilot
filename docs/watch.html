@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang=zh-Hant><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>看盤</title><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#111,#e8e8e8);--mut:light-dark(#666,#9aa);--ln:light-dark(#e5e5e5,#262a33);--card:light-dark(#fafafa,#161a21);--ac:#d0342c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:1100px;margin:auto;padding:10px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}h1{font-size:22px;margin:0}header a{margin-left:auto;font-size:14px;color:inherit}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+nav button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--ln);border-radius:20px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#chart{height:min(68vh,620px);min-height:360px;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+#chart .tradingview-widget-container,#chart .tradingview-widget-container__widget{height:100%;width:100%}
+.note{font-size:13px;color:var(--mut);margin:6px 2px 0}
+h2{font-size:17px;margin:18px 0 6px}
+#quotes{height:560px;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+#quotes .tradingview-widget-container{height:100%}
+.box{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--card);font-size:13px;margin-top:14px}
+.box p{margin:4px 0}.tradingview-widget-copyright{display:none}
+</style></head><body><main>
+<header><h1>看盤</h1><a href="./">回期貨副駕</a></header>
+<nav id=tabs aria-label=商品></nav>
+<div id=chart></div>
+<p class=note id=cap></p>
+<h2>報價一覽</h2>
+<div id=quotes></div>
+<div class=box>
+<p>圖表和報價來自 TradingView 免費元件。CME 期貨（ES、NQ、CL、GC）和台指期、加權指數在免費元件裡都不能顯示，這裡用即時的差價合約代替：漲跌方向和走勢一致，但點位和 CME 合約有價差，下單價位以期貨副駕或券商報價為準。</p>
+<p>「台灣」是新加坡富時台灣指數期貨換算的報價，點位和台指期完全不同，只看方向。台指期點位請看<a href="./">期貨副駕</a>（期交所報價）。</p>
+</div>
+</main>
+<script>
+{
+const S=[
+ {k:'es',n:'標普500',c:'ES 參考',s:'OANDA:SPX500USD',d:'OANDA 標普500差價合約，對應 CME ES'},
+ {k:'nq',n:'那斯達克100',c:'NQ 參考',s:'OANDA:NAS100USD',d:'OANDA 那斯達克100差價合約，對應 CME NQ'},
+ {k:'cl',n:'原油',c:'CL 參考',s:'TVC:USOIL',d:'WTI 原油差價合約，對應 CME CL'},
+ {k:'gc',n:'黃金',c:'GC 參考',s:'CMCMARKETS:GOLD',d:'黃金差價合約，對應 COMEX GC'},
+ {k:'tw',n:'台灣',c:'只看方向',s:'IG:TAIWAN',d:'IG 台灣指數（新加坡富時台灣期貨換算），點位不是台指期'}
+];
+const tabs=document.getElementById('tabs'),cap=document.getElementById('cap'),box=document.getElementById('chart');
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+function embed(el,src,cfg){
+ el.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+ const sc=document.createElement('script');sc.src=src;sc.async=true;sc.textContent=JSON.stringify(cfg);
+ el.firstChild.appendChild(sc);
+}
+function show(k){
+ const x=S.find(o=>o.k===k)||S[0];
+ for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.k===x.k);
+ cap.textContent=x.d;
+ try{localStorage.setItem('watch-sym',x.k)}catch(e){}
+ embed(box,'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js',{
+  autosize:true,symbol:x.s,interval:'15',timezone:'Asia/Taipei',theme:dark?'dark':'light',style:'1',locale:'zh_TW',
+  withdateranges:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'});
+}
+tabs.innerHTML=S.map(o=>`<button type=button data-k="${o.k}" aria-pressed=false>${o.n}<small style="opacity:.7"> ${o.c}</small></button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+let last='es';try{last=localStorage.getItem('watch-sym')||'es'}catch(e){}
+show(last);
+embed(document.getElementById('quotes'),'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js',{
+ width:'100%',height:'100%',locale:'zh_TW',showSymbolLogo:true,colorTheme:dark?'dark':'light',isTransparent:false,
+ symbolsGroups:[
+  {name:'指數',symbols:[{name:'OANDA:SPX500USD',displayName:'標普500（ES 參考）'},{name:'OANDA:NAS100USD',displayName:'那斯達克100（NQ 參考）'},{name:'IG:TAIWAN',displayName:'台灣（富時，只看方向）'},{name:'TVC:VIX',displayName:'VIX 恐慌指數'}]},
+  {name:'商品',symbols:[{name:'TVC:USOIL',displayName:'WTI 原油（CL 參考）'},{name:'CMCMARKETS:GOLD',displayName:'黃金（GC 參考）'},{name:'CMCMARKETS:SILVER',displayName:'白銀'}]},
+  {name:'匯率',symbols:[{name:'TVC:DXY',displayName:'美元指數'},{name:'FX_IDC:USDTWD',displayName:'美元/台幣'}]}
+ ]});
+}
+</script></body></html>
