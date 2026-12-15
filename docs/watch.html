@@ -61,9 +61,9 @@ show(last);
 embed(document.getElementById('quotes'),'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js',{
  width:'100%',height:'100%',locale:'zh_TW',showSymbolLogo:true,colorTheme:dark?'dark':'light',isTransparent:false,
  symbolsGroups:[
-  {name:'指數',symbols:[{name:'OANDA:SPX500USD',displayName:'標普500（ES 參考）'},{name:'OANDA:NAS100USD',displayName:'那斯達克100（NQ 參考）'},{name:'IG:TAIWAN',displayName:'台灣（富時，只看方向）'},{name:'TVC:VIX',displayName:'VIX 恐慌指數'}]},
+  {name:'指數',symbols:[{name:'OANDA:SPX500USD',displayName:'標普500（ES 參考）'},{name:'OANDA:NAS100USD',displayName:'那斯達克100（NQ 參考）'},{name:'IG:TAIWAN',displayName:'台灣（富時，只看方向）'},{name:'CBOE:VIX',displayName:'VIX a'},{name:'CAPITALCOM:VIX',displayName:'VIX b'}]},
   {name:'商品',symbols:[{name:'TVC:USOIL',displayName:'WTI 原油（CL 參考）'},{name:'CMCMARKETS:GOLD',displayName:'黃金（GC 參考）'},{name:'CMCMARKETS:SILVER',displayName:'白銀'}]},
-  {name:'匯率',symbols:[{name:'TVC:DXY',displayName:'美元指數'},{name:'FX_IDC:USDTWD',displayName:'美元/台幣'}]}
+  {name:'匯率',symbols:[{name:'INDEX:DXY',displayName:'DXY a'},{name:'CAPITALCOM:DXY',displayName:'DXY b'},{name:'FX_IDC:USDTWD',displayName:'美元/台幣'}]}
  ]});
 }
 </script></body></html>
